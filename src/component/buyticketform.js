@@ -52,8 +52,8 @@ export default function LotteryForm() {
                 phone,
                 email,
                 numbers: selectedNumbers,
-                paymentMethod,
-                volunteerName,
+                // paymentMethod,
+                // volunteerName,
             });
 
             alert(res.message);
