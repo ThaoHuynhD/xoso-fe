@@ -11,7 +11,6 @@ export default function LotteryForm() {
     const [name, setName] = useState("");
     const [phone, setPhone] = useState("");
     const [email, setEmail] = useState("");
-
     const numbers = Array.from({ length: 500 }, (_, i) => i + 1);
 
     const displayNumbers =
@@ -57,6 +56,8 @@ export default function LotteryForm() {
             });
 
             alert(res.message);
+            localStorage.setItem("lookupPhone", phone);
+            window.location.reload();
         } catch (err) {
             alert(err.error || "Có lỗi xảy ra.");
         }

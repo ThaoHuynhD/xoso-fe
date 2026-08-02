@@ -78,7 +78,13 @@ export default function TicketHeader() {
     const [soldCount, setSoldCount] = useState(0);
     const [loading, setLoading] = useState(true);
     const [activeTab, setActiveTab] = useState("buy");
+    useEffect(() => {
+        const phone = localStorage.getItem("lookupPhone");
 
+        if (phone) {
+            setActiveTab("lookup");
+        }
+    }, []);
     useEffect(() => {
         async function fetchStats() {
             try {

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { checkPhone, ApiError } from "../apis/orders";
 import { validatePhone } from "../validate/inputvalidate";
 
@@ -16,7 +16,19 @@ export default function LookupTicket() {
     const lookupError = lookupTouched
         ? validatePhone(lookupPhone)
         : null;
+    useEffect(() => {
+        const savedPhone = localStorage.getItem("lookupPhone");
 
+        if (!savedPhone) return;
+
+        setLookupPhone(savedPhone);
+
+        // Xóa để lần sau vào trang không tự tra nữa
+        localStorage.removeItem("lookupPhone");
+
+        // Gọi API tra cứu
+        handleLookup(savedPhone);
+    }, []);
 
     async function handleLookup() {
         setLookupTouched(true);
