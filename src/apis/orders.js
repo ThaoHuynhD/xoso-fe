@@ -19,7 +19,6 @@ class ApiError extends Error {
 }
 
 async function handleResponse(res) {
-  console.log("res: ", res);
   let data = null;
   try {
     data = await res.json();
@@ -62,12 +61,39 @@ export async function checkPhone(phone) {
  * Throws ApiError with status 400 (validation), 409 (numbers already taken,
  * data.takenNumbers is populated), or 500.
  */
-export async function createOrder({ phone, name, email, numbers }) {
+export async function createOrder({
+  phone,
+  name,
+  email,
+  numbers,
+  paymentMethod,
+  volunteerName,
+  proofImage, // ✅ include it here
+}) {
+  const formData = new FormData();
+
+  formData.append("phone", phone);
+  formData.append("name", name);
+  formData.append("email", email);
+  formData.append("numbers", JSON.stringify(numbers));
+  formData.append("paymentMethod", paymentMethod);
+
+  if (volunteerName) {
+    formData.append("volunteerName", volunteerName);
+  }
+
+  if (proofImage) {
+    formData.append("proofImage", proofImage);
+  }
+
   const res = await fetch(`${API_BASE}/api/orders`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ phone, name, email, numbers }),
+    headers: {
+      api_key: "381275785516117",
+    },
+    body: formData,
   });
+
   return handleResponse(res);
 }
 

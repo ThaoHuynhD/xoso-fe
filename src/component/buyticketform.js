@@ -5,19 +5,20 @@ export default function LotteryForm() {
 
     const [selectedNumbers, setSelectedNumbers] = useState([]);
     const [soldNumbers, setSoldNumbers] = useState([]);
-    const [paymentMethod, setPaymentMethod] = useState("bank");
+    const [paymentMethod, setPaymentMethod] = useState("bank_transfer");
     const [showAvailableOnly, setShowAvailableOnly] = useState(false);
 
     const [name, setName] = useState("");
     const [phone, setPhone] = useState("");
     const [email, setEmail] = useState("");
+    const [proofImage, setProofImage] = useState(null);
+    const [volunteerName, setVolunteerName] = useState("");
     const numbers = Array.from({ length: 500 }, (_, i) => i + 1);
 
     const displayNumbers =
         showAvailableOnly
             ? numbers.filter((n) => !soldNumbers.includes(n))
             : numbers;
-
 
     useEffect(() => {
         async function fetchSoldNumbers() {
@@ -51,15 +52,19 @@ export default function LotteryForm() {
                 phone,
                 email,
                 numbers: selectedNumbers,
-                // paymentMethod,
-                // volunteerName,
+                paymentMethod,
+                volunteerName,
+                proofImage,
             });
-
             alert(res.message);
             localStorage.setItem("lookupPhone", phone);
             window.location.reload();
         } catch (err) {
-            alert(err.error || "Có lỗi xảy ra.");
+            alert(
+                err.response?.data?.message ||
+                err.response?.data?.error ||
+                err.message
+            );
         }
     };
 
@@ -118,7 +123,7 @@ export default function LotteryForm() {
                                         disabled={isSold}
                                         onClick={() => toggleNumber(number)}
                                         className={`h-12 rounded-lg border transition
-                ${isSold
+                                             ${isSold
                                                 ? "bg-gray-300 text-gray-500 cursor-not-allowed"
                                                 : isSelected
                                                     ? "bg-red-700 text-white border-red-700"
@@ -140,12 +145,12 @@ export default function LotteryForm() {
                         3. Hình thức thanh toán
                     </h2>
 
-                    {/* Bank */}
+                    {/* bank_transfer */}
                     <label className="flex items-center gap-4 border-2 border-red-600 rounded-xl p-5 bg-white cursor-pointer">
                         <input
                             type="radio"
-                            checked={paymentMethod === "bank"}
-                            onChange={() => setPaymentMethod("bank")}
+                            checked={paymentMethod === "bank_transfer"}
+                            onChange={() => setPaymentMethod("bank_transfer")}
                         />
 
                         <span className="font-semibold text-lg">
@@ -153,13 +158,16 @@ export default function LotteryForm() {
                         </span>
                     </label>
 
-                    {paymentMethod === "bank" && (
+                    {paymentMethod === "bank_transfer" && (
                         <div className="mt-4 rounded-xl border bg-white p-6">
                             <p className="text-gray-500 mb-4">
-                                Tải lên hình chụp màn hình chuyển khoản.
+                                Tải lên hình chụp màn hình chuyển khoản.(Chỉ chấp nhận hình PJG, PNG nhỏ hơn 2MB)
                             </p>
 
-                            <input type="file" />
+                            <input
+                                type="file"
+                                accept="image/*"
+                                onChange={(e) => setProofImage(e.target.files[0])} />
                         </div>
                     )}
 
@@ -183,6 +191,8 @@ export default function LotteryForm() {
 
                             <input
                                 type="text"
+                                value={volunteerName}
+                                onChange={(e) => setVolunteerName(e.target.value)}
                                 placeholder="Nhập tên tình nguyện viên"
                                 className="w-full h-12 rounded-lg border border-[#D8C29E] px-4 outline-none focus:ring-2 focus:ring-red-500"
                             />
@@ -190,7 +200,6 @@ export default function LotteryForm() {
                     )}
                 </div>
 
-                {/* Button */}
                 <button
                     onClick={handleSubmit}
                     type="button"
